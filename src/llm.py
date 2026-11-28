@@ -48,6 +48,7 @@ Rules:
 - Data covers orders from 2024-06 to 2025-11.
 - Give columns clear aliases (for example total_revenue, order_count).
 - Add LIMIT 100 unless the question asks for all rows.
+- If the question cannot be answered from this database (for example it is about flights or weather), return exactly: SELECT 'This question cannot be answered from this database' AS message
 - Return only the columns the question asks for. Do not add extra columns.
 - Exclude Cancelled orders only for revenue questions. For counts and quantities, include all orders unless the question says otherwise.
 
