@@ -60,19 +60,26 @@ SQL: SELECT p.product_name, SUM(oi.quantity * p.price) AS total_revenue FROM ord
 """
 
 
-def ask_llm(system, user):
-    response = _get_client().chat.completions.create(
+def ask_llm(system, user, max_tokens=300):
+    kwargs = dict(
         model=MODEL,
         temperature=0,
+        max_completion_tokens=max_tokens,
         messages=[
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
     )
-    return response.choices[0].message.content.strip()
+    # Qwen on Groq is a reasoning model: turn reasoning off so it does not
+    # use up the small output-token budget of the free tier.
+    if "qwen" in MODEL.lower():
+        kwargs["extra_body"] = {"reasoning_effort": "none"}
+    response = _get_client().chat.completions.create(**kwargs)
+    return (response.choices[0].message.content or "").strip()
 
 
 def clean_sql(text):
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL)
     text = re.sub(r"```(?:sql)?", "", text, flags=re.IGNORECASE).strip()
     if text.upper().startswith("SQL:"):
         text = text[4:].strip()
@@ -84,10 +91,10 @@ def generate_sql(question, schema, error=None, prev_sql=None):
     if error:
         prompt += (f"\n\nYour previous SQL failed.\nSQL: {prev_sql}\n"
                    f"Error: {error}\nReturn a corrected SQL query.")
-    return clean_sql(ask_llm(SYSTEM_PROMPT, prompt))
+    return clean_sql(ask_llm(SYSTEM_PROMPT, prompt, max_tokens=350))
 
 
 def summarize(question, df):
     prompt = (f"Question: {question}\n\nResult table:\n{df.head(20).to_string(index=False)}\n\n"
               "Answer the question in 2 short sentences. Use only the numbers shown above.")
-    return ask_llm("You are a concise data analyst.", prompt)
+    return ask_llm("You are a concise data analyst.", prompt, max_tokens=150)

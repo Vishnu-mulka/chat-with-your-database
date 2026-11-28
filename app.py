@@ -46,7 +46,10 @@ if question:
                 st.plotly_chart(fig, use_container_width=True)
 
             st.subheader("Summary")
-            st.write(summarize(question, df))
+            try:
+                st.write(summarize(question, df))
+            except Exception:
+                st.info("Summary unavailable right now (API rate limit). The table and chart above are still correct.")
     except Exception as e:
         st.error(f"Something went wrong: {e}")
 
