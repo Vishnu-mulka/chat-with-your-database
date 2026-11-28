@@ -10,6 +10,7 @@ Ask questions about a database in plain English. An LLM writes the SQL, a safety
 - Self-correction: if a query fails, the error is sent back to the model for one retry
 - Automatic chart selection and AI-written summary
 - Evaluation script that checks generated SQL results against expected results
+- Out-of-scope detection: questions the database can't answer return a clear message instead of a made-up query
 
 ## Tech Stack
 Python, SQLite, Pandas, Streamlit, Plotly, Groq API, sqlparse
